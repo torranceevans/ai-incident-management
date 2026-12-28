@@ -27,6 +27,7 @@ cleanup() {
         wait "$test_group" 2>/dev/null || true
         if (( status == 0 )); then status=1; fi
     fi
+    if [[ -f "$work/db/.owned" ]]; then INCIDENT_DB_DIR="$work/db" ./scripts/db.sh stop || status=1; fi
     rm -rf -- "$work"
     if (( status == 0 )); then printf '\nAll verification checks passed.\n'; fi
     exit "$status"
@@ -47,6 +48,10 @@ import socket
 with socket.socket() as probe:
     probe.bind(("127.0.0.1", 0))
 '
+
+export INCIDENT_DB_DIR="$work/db"
+export INCIDENT_TEST_DB=1
+step "Isolated PostgreSQL and migrations" ./scripts/db.sh start
 
 # One full collection includes the S02 loopback tests and their subprocess coverage.
 # The lab fixture normally owns shutdown. The EXIT trap covers interrupted runs.

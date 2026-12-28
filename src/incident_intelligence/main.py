@@ -14,6 +14,7 @@ from incident_intelligence.api.routes.health import router as health_router
 from incident_intelligence.core.config import Settings
 from incident_intelligence.core.errors import internal_error
 from incident_intelligence.core.logging import configure_logging
+from incident_intelligence.incidents import router as incident_router
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -65,4 +66,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return result
 
     app.include_router(health_router)
+    app.include_router(incident_router)
     return app

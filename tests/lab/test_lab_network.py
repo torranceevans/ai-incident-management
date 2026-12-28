@@ -177,6 +177,18 @@ def test_failure_and_recovery(
     reset(lab.controls)
     recovered = check_healthy(lab)
     assert recovered != cid
+    from incident_intelligence.detection import classify
+    from incident_intelligence.telemetry import read_run
+
+    rows = read_run(lab.evidence)
+    assert len(rows) == 3
+    for trace in rows:
+        detected = classify(trace)
+        if str(trace.cid) == cid:
+            assert detected and detected.peer == service
+            assert detected.symptom == (error_kind or "latency")
+        else:
+            assert detected is None
     print(
         f"verified {service}/{mode}: HTTP {expected}, downstream {downstream_status}, "
         f"dependency_ms={final['duration_ms']}, order_ms={order_event['duration_ms']}, "

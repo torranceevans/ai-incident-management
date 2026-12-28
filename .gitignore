@@ -17,3 +17,5 @@ build/
 .vscode/
 .lab-control/
 .lab-evidence/
+
+.incident-db/
