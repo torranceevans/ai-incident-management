@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Local engineering checks. Run from any directory inside or outside the checkout.
+set -euo pipefail
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+
+step() {
+    printf '\n==> %s\n' "$1"
+    shift
+    "$@"
+}
+
+work=$(mktemp -d "${TMPDIR:-/tmp}/incident-verify.XXXXXXXX")
+test_group=
+cleanup() {
+    local status=$?
+    trap - EXIT
+    trap '' INT TERM HUP
+    # Only signal the isolated test group created below. Leave operator labs alone.
+    if [[ -n "$test_group" ]] && kill -0 -- "-$test_group" 2>/dev/null; then
+        printf 'Stopping remaining verification processes\n' >&2
+        kill -TERM -- "-$test_group" 2>/dev/null || true
+        for _ in {1..50}; do
+            kill -0 -- "-$test_group" 2>/dev/null || break
+            sleep 0.1
+        done
+        kill -KILL -- "-$test_group" 2>/dev/null || true
+        wait "$test_group" 2>/dev/null || true
+        if (( status == 0 )); then status=1; fi
+    fi
+    rm -rf -- "$work"
+    if (( status == 0 )); then printf '\nAll verification checks passed.\n'; fi
+    exit "$status"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+
+step "Dependency lock" uv lock --check
+step "Locked environment" uv sync --locked
+step "Dependency compatibility" uv run --locked uv pip check
+step "Lint" uv run --locked ruff check .
+step "Formatting" uv run --locked ruff format --check .
+step "Strict types" uv run --locked mypy
+step "Loopback access" uv run --locked python -c '
+import socket
+with socket.socket() as probe:
+    probe.bind(("127.0.0.1", 0))
+'
+
+# One full collection includes the S02 loopback tests and their subprocess coverage.
+# The lab fixture normally owns shutdown. The EXIT trap covers interrupted runs.
+printf '\n==> Unit, API and distributed HTTP tests with statement coverage\n'
+COVERAGE_FILE="$work/.coverage" setsid uv run --locked pytest -v \
+    --basetemp="$work/pytest" --cov=incident_intelligence --cov-report=term-missing &
+test_group=$!
+wait "$test_group"
+if kill -0 -- "-$test_group" 2>/dev/null; then
+    printf 'Test processes survived normal teardown\n' >&2
+    exit 1
+fi
+test_group=
+
+# Add named checks here as approved components become executable.
+step "Staged whitespace" git diff --cached --check
+step "Unstaged whitespace" git diff --check

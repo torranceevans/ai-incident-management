@@ -1,4 +1,56 @@
-# S01 engineering verification — 2026-12-22
+# Engineering verification
+
+## Repository entry point
+
+Run [`./scripts/verify.sh`](../scripts/verify.sh) in a Git checkout with Linux,
+Bash, `setsid`, Git and uv. It locates the project from the script path. The lock
+and the existing project configuration supply the Python tools. Synchronization
+may change the project virtual environment. An initial install needs package
+network access or a populated cache.
+
+| Stage | What runs |
+|---|---|
+| Environment | `uv lock --check`, `uv sync --locked`, then `uv pip check` inside the locked environment |
+| Static checks | Locked Ruff lint, Ruff format check and strict mypy |
+| Tests and coverage | Loopback bind check, then one full locked pytest collection with verbose scenario names, application statement coverage and missing lines |
+| Git | Whitespace validation for both staged and unstaged tracked changes. Stage intended new files explicitly before the final check. |
+
+The verifier exits nonzero on failure. S01 API checks use in-process ASGI.
+S02 tests start three real Uvicorn processes on temporary loopback ports with
+synthetic inventory and payment logic. They cover healthy orders, business
+rejection, faults, evidence and recovery. The separate [operator CLI exercise](incident-lab.md)
+remains a milestone check when launcher or control behavior changes.
+
+The lab fixture owns normal service shutdown. The verifier uses a private process
+group and temporary directories for pytest and coverage data. On interruption it
+stops only its own group and removes its scratch directory. The script neither
+stages nor publishes changes. Audit the full candidate tree separately before
+publication, including untracked files and secrets.
+
+## Foundation verification — 2026-12-28
+
+On Debian 13 with Python 3.13.5 and uv 0.13.15, the entry point passed from
+outside the checkout. The lock resolved 35 packages. Compatibility, Ruff lint,
+formatting (38 files), strict mypy (23 source files) and Git whitespace checks
+passed. The full run passed **38 tests** in 33.34 s with one existing Starlette warning
+and **88% statement coverage** (327/371). The [S02 report](s02-verification.md)
+describes the scenario boundaries and the [debt register](technical-debt.md)
+tracks the gaps.
+
+A deliberately stale lock in a disposable copy caused exit 1 before sync and
+left that lock untouched. Interrupting a run with SIGTERM while three workers
+were active produced exit 143, no success message, no live workers and no
+remaining verifier scratch directory. No application behavior changed.
+
+## Extending verification
+
+When approved work introduces a database, AI, frontend, security or end-to-end
+check, add the relevant tests to collection or a named stage in the script.
+Document prerequisites, scope, cleanup and failure conditions. Record real,
+simulated, mocked and unverified paths explicitly. No such future stage is
+counted as passing today. Avoid external calls or paid services without approval.
+
+## S01 engineering verification — 2026-12-22
 
 Environment: separate Linux x86_64 AI coding workspace, CPython 3.13.5, uv 0.13.15. The user's Chromebook was not accessed or modified. All application dependencies in uv.lock were resolved and installed. No network AI calls, database or public deployment.
 
@@ -22,11 +74,11 @@ Live response:
 {"status":"ok","service":"ai-incident-management","version":"0.1.0"}
 ```
 
-## Defects found and resolved
+### Defects found and resolved
 - Initial uv lock download timed out on a dependency. Retried with longer timeout and succeeded.
 - Initial mypy run flagged three unsupported keyword arguments in tests. Tests now isolate cwd/environment using an autouse fixture and call Settings normally; all type checks pass.
 
-## Known limitations / technical debt
+### Known limitations / technical debt
 - Starlette 1.11.2 emits a TestClient deprecation warning for httpx 0.29.0, recommending httpx2. Retained the approved HTTPX test dependency; tests currently pass. Review compatible test-client migration during the next dependency update. No warnings suppressed.
 - Fresh installation reused the package cache; a totally cold network install was not repeated. Dependency vulnerability scanning was not performed; a lock is not a security audit.
 - Health is liveness only. No incident data store, authentication, cross-service tracing, persistence, rate limiting, or AI workflows yet. Logging and errors are scoped to this local nonstreaming baseline.
@@ -35,7 +87,7 @@ Live response:
 
 The local verification below closed the S01 integration gate.
 
-## Chromebook verification — 2026-12-22
+### Chromebook verification — 2026-12-22
 
 - Locked dependency installation: passed.
 - Automated tests: 12 passed, 1 known deprecation warning.

@@ -1,5 +1,17 @@
 # Delivery and mastery trackers
 
+## Session checkpoint — 2026-12-28
+
+- Last accepted product milestone is S02, synchronized to GitHub main at
+  `2580936a3328c744a0e08bfbab73f26a7fa52184`. S01 and S02 evidence remains below.
+- Repository foundation established with [engineering instructions](../AGENTS.md),
+  a [verified local entry point](verification.md) and an [open debt register](technical-debt.md).
+  This milestone leaves the application and tests unchanged.
+- Next dependency is the owner-approved master roadmap and Release 1 assignment.
+  [Import the approved scope](roadmap.md) when supplied. No new segment is authorized.
+- Resume by reconciling this checkpoint with Git status, local history and the
+  latest assignment. Use the foundation commit in history for this workflow change.
+
 ## Engineering delivery
 
 S01 is complete. Commits `ca443c3` and `2edff93` record the Python foundation
@@ -24,6 +36,7 @@ acceptance on successful completion of the engineering checks. See the
 Segment 03 has not started.
 
 ## S01 technical mastery
+
 | Competency | Status | Evidence |
 |---|---|---|
 | Python modules/packages | Introduced | Asked module vs. package |

@@ -2,20 +2,21 @@
 
 This project simulates distributed-system incidents for investigation. The S01 backend foundation and S02 synthetic incident lab have passed local engineering acceptance. Telemetry ingestion, incident detection and AI investigation remain future work.
 
+The [roadmap](docs/roadmap.md) records confirmed scope and the pending master
+roadmap import. See [progress](docs/progress.md) for the latest checkpoint and
+[AGENTS.md](AGENTS.md) for autonomous engineering instructions.
+
 ## Requirements
 - Python 3.13.5 and uv (developed against uv 0.13.15)
-- Git
+- Git, Bash and `setsid` (util-linux) on Linux for the verifier
 - Network access to Python package repositories for first setup
 
 ## Local setup
 
-From the existing project directory:
+From a Git checkout, verify the project and then start the local API.
+
 ```bash
-uv sync --locked
-uv run --locked pytest
-uv run --locked ruff check .
-uv run --locked ruff format --check .
-uv run --locked mypy
+./scripts/verify.sh
 uv run --locked uvicorn incident_intelligence.main:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
@@ -31,7 +32,11 @@ Optional configuration: copy .env.example to .env. Environment variables overrid
 
 ## Quality checks
 
-Run the commands above plus `uv run --locked pytest --cov=incident_intelligence --cov-report=term-missing`. The [S01 checks](docs/verification.md) use in-process ASGI requests. The [S02 checks](docs/s02-verification.md) also launch three Uvicorn subprocesses and require local loopback sockets. Coverage includes these subprocesses. The operator CLI smoke test is separate.
+[scripts/verify.sh](scripts/verify.sh) checks the lock, environment, code quality,
+tests, coverage and Git whitespace. The distributed tests require loopback sockets
+and use temporary ports. No running lab or GitHub login is required. See
+[verification](docs/verification.md) for the procedure, [S02 results](docs/s02-verification.md)
+for the separate operator check and [technical debt](docs/technical-debt.md) for open limits.
 
 ## Synthetic distributed lab (S02)
 
