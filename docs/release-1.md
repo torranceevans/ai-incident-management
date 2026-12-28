@@ -1,0 +1,23 @@
+# Release 1 delivery evidence
+
+## Acceptance criteria fixed before evaluation
+
+Apply [the roadmap](roadmap.md) gates. Healthy control produces zero alerts.
+All four labeled S02 faults must be detected, correlated and persisted once.
+Require valid transitions and immutable evidence. Reject all invalid citation
+fixtures. Require the known mechanism in the top three for each supported case.
+Measure retrieval Recall@2 (target 4/4 labeled queries), schema validity,
+unsupported fact claims, detection and investigation latency with and without
+retrieval. Use a separate evaluator. Record the provider mode and actual usage.
+A local offline pass does not verify a live provider. Also require a clean setup,
+real browser workflow, operational guide and public snapshot audit.
+
+## Milestone checks
+
+Each row records a successful `./scripts/verify.sh` run on Debian 13, Python 3.13.5,
+uv 0.13.15 including lock, sync, pip check, Ruff, strict mypy, pytest with
+subprocess coverage, cleanup and Git whitespace. The existing Starlette warning
+is retained.
+
+
+- S03 — 40 passed, 1 warning (51.46 s), 88% statements. Real lab trace with five bounded timing keys. Reject wrong sources, incomplete lines, extra fields and symlinks. Derived spans and metrics only, no collector export. Fixed a strict typing issue in the negative fixtures.

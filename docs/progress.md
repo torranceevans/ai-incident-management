@@ -7,10 +7,15 @@
 - Repository foundation established with [engineering instructions](../AGENTS.md),
   a [verified local entry point](verification.md) and an [open debt register](technical-debt.md).
   This milestone leaves the application and tests unchanged.
-- Next dependency is the owner-approved master roadmap and Release 1 assignment.
-  [Import the approved scope](roadmap.md) when supplied. No new segment is authorized.
-- Resume by reconciling this checkpoint with Git status, local history and the
-  latest assignment. Use the foundation commit in history for this workflow change.
+- The [approved roadmap](roadmap.md) and autonomous assignment are in effect.
+  S01 and S02 are preserved. Release 2 and 3 implementation is out of scope.
+  Live LLM credentials, spend and external deployment are not authorized.
+- Resume from the latest entry below, reconcile with Git status and read
+  [release verification](release-1.md) before advancing.
+
+## Release 1 checkpoint
+
+- Import approved release roadmap and correlate bounded S03 lab telemetry. Next — S04 PostgreSQL lifecycle.
 
 ## Engineering delivery
 
@@ -33,7 +38,7 @@ acceptance on successful completion of the engineering checks. See the
 | S02.07 Documentation | Updated the operator guide, architecture, verification results and coverage limits. |
 | S02.08 Local acceptance | Verified CLI timeout, reset, shutdown and immediate restart. The S02 completion commit on main records delivery. |
 
-Segment 03 has not started.
+Release 1 work follows the imported scope above.
 
 ## S01 technical mastery
 

@@ -183,3 +183,13 @@ def test_failure_and_recovery(
         "recovered HTTP 201",
         flush=True,
     )
+
+
+def test_trace_projection(lab: Lab) -> None:
+    from incident_intelligence.telemetry import read_run
+
+    cid = check_healthy(lab)
+    (trace,) = read_run(lab.evidence)
+    assert str(trace.cid) == cid
+    assert {s.service for s in trace.spans} == {"order", "payment", "inventory"}
+    assert len(trace.metrics()) == 5
