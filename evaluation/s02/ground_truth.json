@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "purpose": "Evaluator-only synthetic scenario answer key; never include in investigation context",
+  "request": {"sku": "LAB-WIDGET", "quantity": 2},
+  "scenarios": [
+    {
+      "id": "S00",
+      "name": "Healthy control",
+      "root_cause": null,
+      "trigger": {"command": "reset"},
+      "expected_order_status": 201,
+      "affected_services": [],
+      "expected_evidence": ["inventory 200", "payment 200", "order 201", "one correlation ID across all three services"],
+      "reset": "reset"
+    },
+    {
+      "id": "S01",
+      "name": "Downstream service failure",
+      "root_cause": "Inventory fault mode returns HTTP 503 before evaluating availability",
+      "trigger": {"command": "set", "service": "inventory", "mode": "unavailable"},
+      "expected_order_status": 502,
+      "affected_services": ["inventory", "order"],
+      "expected_evidence": ["inventory 503", "order dependency_failed peer=inventory error_kind=http_error downstream_status_code=503", "order 502", "no payment request for this correlation ID"],
+      "reset": "reset"
+    },
+    {
+      "id": "S02",
+      "name": "Request timeout",
+      "root_cause": "Payment handler sleeps 1500 ms, exceeding the order service 750 ms dependency deadline",
+      "trigger": {"command": "set", "service": "payment", "mode": "timeout"},
+      "expected_order_status": 504,
+      "affected_services": ["payment", "order"],
+      "expected_evidence": ["inventory 200", "order dependency_failed peer=payment error_kind=timeout", "order 504", "payment handler eventually completes with 200; client may have disconnected"],
+      "reset": "reset; allow prior in-flight request to finish"
+    },
+    {
+      "id": "S03",
+      "name": "Malformed downstream response",
+      "root_cause": "Payment returns HTTP 200 with string approved and integer authorization_id, violating the strict response schema",
+      "trigger": {"command": "set", "service": "payment", "mode": "malformed"},
+      "expected_order_status": 502,
+      "affected_services": ["payment", "order"],
+      "expected_evidence": ["inventory 200", "payment 200", "order dependency_failed peer=payment error_kind=invalid_response downstream_status_code=200", "order 502"],
+      "reset": "reset"
+    },
+    {
+      "id": "S04",
+      "name": "Elevated latency",
+      "root_cause": "Inventory handler sleeps 250 ms, below the 750 ms deadline",
+      "trigger": {"command": "set", "service": "inventory", "mode": "slow"},
+      "expected_order_status": 201,
+      "affected_services": ["inventory", "order"],
+      "expected_evidence": ["inventory 200 with elevated duration", "order dependency_completed peer=inventory duration_ms>=200", "payment 200", "order 201 with increased latency"],
+      "reset": "reset"
+    }
+  ]
+}

@@ -9,8 +9,11 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .coverage
+.coverage.*
 htmlcov/
 dist/
 build/
 *.log
 .vscode/
+.lab-control/
+.lab-evidence/

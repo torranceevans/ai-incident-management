@@ -30,10 +30,10 @@ Live response:
 - Starlette 1.11.2 emits a TestClient deprecation warning for httpx 0.29.0, recommending httpx2. Retained the approved HTTPX test dependency; tests currently pass. Review compatible test-client migration during the next dependency update. No warnings suppressed.
 - Fresh installation reused the package cache; a totally cold network install was not repeated. Dependency vulnerability scanning was not performed; a lock is not a security audit.
 - Health is liveness only. No incident data store, authentication, cross-service tracing, persistence, rate limiting, or AI workflows yet. Logging and errors are scoped to this local nonstreaming baseline.
-- Chromebook installation, VS Code interpreter selection, local test repetition and first Git commit remain pending.
+- The original workspace run did not verify the Chromebook environment. See the local results below.
 - Owner technical mastery remains a separate track.
 
-S01 implementation verified in coding workspace; local integration gate remains open.
+The local verification below closed the S01 integration gate.
 
 ## Chromebook verification — 2026-12-22
 
@@ -49,3 +49,10 @@ S01 implementation verified in coding workspace; local integration gate remains 
 
 Local engineering verification is complete.
 Technical mastery is tracked separately.
+
+## S02 integration — 2026-12-28
+
+The [S02 verification report](s02-verification.md) records locked local checks, live
+HTTP scenarios, coverage scope and remaining limitations. All 12 S01 tests passed
+unchanged alongside the lab tests. The original S01 coverage figure covers only
+the package as it existed on December 22.
