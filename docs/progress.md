@@ -21,6 +21,8 @@
 
 - Add S06 schema validation and isolated offline and local model adapters. Next — S07 pgvector runbooks.
 
+- Index original S07 runbooks and validate pgvector retrieval. Next — S08 and S09 grounded reports.
+
 ## Engineering delivery
 
 S01 is complete. Commits `ca443c3` and `2edff93` record the Python foundation

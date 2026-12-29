@@ -25,3 +25,5 @@ is retained.
 - S04–05 — 41 passed, 1 warning (41.45 s), 88% statements. PostgreSQL 17 with private socket verified transitions, rollback, replay and window boundaries. Four real HTTP faults classified with healthy controls. Latency instrumentation in detection CLI, measurements due in S12. See [ADR 0006](adr/0006-local-evidence.md).
 
 - S06 — 44 passed (40.54 s), 89% statements. Verified deterministic adapter, refused fabricated references, redaction, invalid responses, timeout and one retry with HTTPX mock transport. Live local Ollama execution outstanding. No provider credentials or paid calls.
+
+- S07 — 45 passed (40.03 s), 89% statements. Eight paragraph chunks, four held queries returned expected sources within two hits (4/4). Rejected altered records. Local 512-dimensional hashed lexical embeddings, exact cosine search. No hosted embeddings or semantic generalization claim.
