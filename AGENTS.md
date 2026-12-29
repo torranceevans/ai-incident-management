@@ -19,10 +19,10 @@ workflow. It does not authorize a new release, scope expansion or deployment.
    and retain the original record.
 
 For Release 1, review the [gate record](docs/release-1.md) and
-[offline evaluation](docs/ai-evaluation.md). The [runbook](docs/demo.md)
+[live and offline evaluation](docs/ai-evaluation.md). The [runbook](docs/demo.md)
 covers the isolated PostgreSQL and browser checks. Keep live inference opt-in
 and distinguish measured provider output from offline and mock evidence.
-Passing the offline suite does not authorize subsequent releases.
+Review [ADR 0008](docs/adr/0008-openai-responses.md) before paid runs. Count all attempts and preserve the local budget ledger. The Release 1 approval does not authorize later spending or subsequent releases.
 
 ## Implement autonomously
 

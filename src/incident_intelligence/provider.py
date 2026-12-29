@@ -1,4 +1,4 @@
-"""Schema and trust boundary common to offline inference and local Ollama."""
+"""Shared schema and validation for deterministic, Ollama and OpenAI reports."""
 
 import asyncio
 import re
@@ -65,12 +65,14 @@ class Context(Strict):
 
 
 class Audit(Strict):
-    provider: Literal["offline", "ollama"]
+    provider: Literal["offline", "ollama", "openai"]
     model: str
     elapsed_ms: float
     attempts: int
     input_tokens: int | None = None
     output_tokens: int | None = None
+    cached_tokens: int | None = None
+    cost_nusd: int | None = None
 
 
 def validate(result: Analysis, context: Context) -> None:

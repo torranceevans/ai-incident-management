@@ -1,23 +1,23 @@
 # Delivery and mastery trackers
 
-## Session checkpoint — 2026-12-28
+## Session checkpoint — 2026-12-29
 
-- **Release 1 acceptance is open.** S01 and S02 remain accepted at
-  `2580936a3328c744a0e08bfbab73f26a7fa52184`. Foundation `2715ca8`
+- **Release 1 engineering acceptance passed for the local synthetic showcase.**
+  Fresh verification passed 67 tests with 91% Python statement coverage.
+- S01 and S02 remain accepted at `2580936`. Foundation `2715ca8`
   established [engineering instructions](../AGENTS.md).
-- S03–S09, baseline S12, MVP S14 and S15 now have a local implementation.
-  See [gate evidence](release-1.md), [evaluation](ai-evaluation.md),
-  [runbook](demo.md) and [open risks](technical-debt.md). The tested
-  investigator is deterministic. Provider HTTP tests use a mock.
-- Optional OpenAI credential preparation supports the desktop keyring and
-  backend environment. See the [runbook](demo.md) for local checks.
-  No OpenAI requests are enabled. Mastery remains unchanged.
-- Next dependency is a separately authorized live provider. Verify live
-  structured responses, citations, persistence and browser behavior, then
-  record measured evaluation and review the [roadmap](roadmap.md) gate.
-  No paid calls, external deployment or Release 2/3 work are authorized.
+- New credential handling landed in `a3e5cf5`. OpenAI is the primary live
+  investigator. The default no-cost workflow and Ollama adapter remain.
+  The [live evaluation](ai-evaluation.md) records measured usage, limitations,
+  provider failures and the paired retrieval comparison.
+- All four live reports were generated and persisted through Chromium.
+  The healthy case produced no incident. See [engineering verification](release-1.md),
+  [demo](demo.md) and [open risks](technical-debt.md).
+- Stop at the Release 1 boundary. Preserve the local spending ledger.
+  No further paid batch, deployment, Release 2 or Release 3 is authorized.
+  Mastery requires independent demonstrations and remains unchanged.
 - Reconcile Git main with the latest checkpoint below. Earlier next steps
-  are historical. Resume at the open gate without restarting completed work.
+  are historical.
 
 ## Release 1 checkpoint
 
@@ -40,6 +40,9 @@ for the later isolation test, verifier safeguard and release materials.
 - Deliver S14 React incident workspace and exercise the full browser workflow. Next — S15 reproducibility and portfolio.
 
 - Verify S15 local release candidate and document the outstanding live model gate. Next — Approve and verify a local model before closing the Release 1 gate.
+
+- Store OpenAI credentials outside Git and verify private settings and the local keyring.
+- Integrate bounded OpenAI Responses and evaluate Release 1 through the console.
 
 ## Engineering delivery
 

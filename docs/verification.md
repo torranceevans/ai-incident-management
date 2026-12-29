@@ -2,6 +2,14 @@
 
 ## Release 1 verification
 
+The [final release gate](release-1.md) passed 67 checks with one Starlette
+warning and 91% Python statement coverage on 2026-12-29.
+
+[Live evaluation](ai-evaluation.md) and [the operational guide](demo.md)
+cover the separate, explicitly paid checks. The normal verifier never enables
+OpenAI. It uses mock transport for the HTTP contract and an isolated ledger
+for concurrent reservation tests.
+
 See [engineering results](release-1.md), [AI evaluation](ai-evaluation.md) and
 [setup and recovery](demo.md). The S01 and S02 records below describe earlier
 snapshots. Use the full entry point for current tests. A plain pytest invocation
@@ -13,10 +21,10 @@ The [local helper](demo.md#optional-openai-credential-setup) was exercised on
 Debian with a masked Zenity dialog and a separate local read-back check.
 An initial desktop prompt closed without saving. A disposable Secret Service
 entry also passed a synthetic write, read and removal test. Only local storage
-and format were checked. The provider, permissions, expiry and billing controls
-were never queried.
+and format were checked. The credential setup step made no API requests. Subsequent paid verification
+is documented separately.
 
-The verifier unsets both provider variables before running tools and checks
+The verifier unsets provider variables before running tools and checks
 Git exclusions for local environment files. Synthetic credential tests cover
 environment precedence, optional startup, private settings serialization,
 HTTP and log output, helper failure, cancellation and keyring pipes. The
@@ -55,8 +63,9 @@ remains a milestone check when launcher or control behavior changes.
 The browser test seeds the database with real HTTP scenarios and opens a
 loopback Uvicorn API in headless Chromium. It delays a request and injects one
 503 to verify recovery. The evaluation compares retrieval on and off using a
-deterministic investigator. The verifier unsets `INCIDENT_LOCAL_MODEL`.
-Mock HTTP responses exercise the optional provider path. No live model runs.
+deterministic investigator. The verifier unsets `INCIDENT_LOCAL_MODEL`, `INCIDENT_PROVIDER` and
+`OPENAI_API_KEY`. The React test uses the deterministic adapter. No live
+inference occurs in CI.
 
 The lab fixture owns normal service shutdown. The verifier uses a private process
 group and temporary directories for pytest and coverage data. On interruption it

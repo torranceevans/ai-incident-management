@@ -46,7 +46,9 @@ def check_ports(ports: Ports) -> None:
 def wait_until_ready(
     processes: dict[str, subprocess.Popen[bytes]], ports: Ports, evidence: Path
 ) -> None:
-    end = monotonic() + 15
+    # Three cold Python imports can exceed 15 s on a busy two-core host.
+    # This only bounds initial readiness. Order deadlines stay independent.
+    end = monotonic() + 60
     with httpx.Client(timeout=0.5, trust_env=False) as client:
         while monotonic() < end:
             ready = True
@@ -69,7 +71,7 @@ def wait_until_ready(
                     ready = False
             if ready:
                 return
-            sleep(0.05)
+            sleep(0.2)
     raise RuntimeError(f"Lab startup timed out; inspect {evidence}")
 
 

@@ -14,7 +14,7 @@ No API keys, personal data, customer logs or external inference are needed.
 ./scripts/verify.sh
 ./scripts/db.sh start
 uv run --locked python -m incident_intelligence.demo
-uv run --locked uvicorn incident_intelligence.main:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log
+INCIDENT_PROVIDER=offline uv run --locked uvicorn incident_intelligence.main:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
 The verifier synchronizes Python, installs locked npm packages, builds the UI
@@ -53,6 +53,38 @@ An invalid override fails the check. Prefer the keyring to plaintext storage.
 Never put keys in command arguments, shell history, chat, frontend settings,
 logs, Git or the tracked `.env.example` file.
 
+## Live mode and budget
+
+OpenAI is the primary live provider. After explicit spending authorization
+and credential setup, use the same API launch command with
+`INCIDENT_PROVIDER=live` instead of `offline`. The console shows a charge
+warning before an investigation. Check the model label, tokens, estimate
+and links in the saved report. Switching modes never changes an existing
+report. Starting the server alone makes no model call. The console sends
+a request only when an operator initiates an investigation.
+
+Keep the workstation and its local clients trusted. Only use the supplied
+synthetic data. Read [ADR 0008](adr/0008-openai-responses.md) before sending
+any evidence. The shared, per-user ledger is
+`~/.local/state/ai-incident-management/openai-r1.sqlite3`. It survives demo
+resets. Each request reserves USD 0.025 including failures. A report takes
+one request or two if the first analysis fails validation. The limit is
+32 attempts with no automatic reset. Stop on 429 and review the ledger
+and provider usage with the owner before any new spending allocation.
+Never clear the ledger to bypass a limit.
+
+For separately approved paid verification on a provisioned checkout, the
+following commands use disposable databases. The first requests eight
+live reports plus eight deterministic baselines. The second requests four
+live reports through Chromium. Both require remaining budget for retries
+and print synthetic evaluation details. The release workstation has only
+one unused reservation after acceptance, insufficient for another full run.
+
+```bash
+.venv/bin/python -I evaluation/live.py --paid
+.venv/bin/python -I tests/integration/test_console.py --paid
+```
+
 ## A five-minute investigation
 
 1. Open http://127.0.0.1:8000/ and compare the terminal results. The healthy
@@ -61,7 +93,7 @@ logs, Git or the tracked `.env.example` file.
 2. Filter by timeout. Select the payment timeout and expand the observed
    requests. Contrast the order 504 with the late payment 200 under one trace.
    Explain why that 200 does not prove client receipt.
-3. Run an investigation. Confirm **Offline · deterministic**, compare two
+3. Run an investigation. Confirm **Offline · deterministic** for the free demo or the OpenAI model for live mode. Compare two
    unconfirmed hypotheses and follow a supporting evidence link. Inspect the
    missing inputs, read-only checks and cited runbook section. Distinguish
    source observations from generated explanations.
@@ -90,8 +122,8 @@ logs, Git or the tracked `.env.example` file.
   investigation failure, check the approved corpus and provider availability.
   The most recent successful report remains available. No automatic fallback.
 - Leave INCIDENT_LOCAL_MODEL unset for the verified demonstration. Only after
-  authorization, an installed local Ollama model may be named in the API process
-  environment. The backend uses 127.0.0.1:11434 only. Do not use cloud-backed
+  authorization, use `INCIDENT_PROVIDER=ollama` with `INCIDENT_LOCAL_MODEL`
+  naming an installed local model. The Ollama adapter uses 127.0.0.1:11434 only. Do not use cloud-backed
   models. Record an actual live smoke and evaluate its output separately.
 - The verifier may be used directly as a CI smoke command on a provisioned
   Linux runner. No hosted workflow or public deployment was executed.

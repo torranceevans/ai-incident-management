@@ -1,5 +1,60 @@
 # Release 1 delivery evidence
 
+## Release 1 engineering acceptance • December 29, 2026
+
+The owner authorized the OpenAI integration and up to USD 1 estimated spend.
+The primary live path now uses the Responses API with GPT-5.4 mini, backed by
+a private per-user reservation ledger. [ADR 0008](adr/0008-openai-responses.md)
+describes the trust boundary and the stricter local limit. The credential
+checkpoint is `a3e5cf5`. No local weights were installed.
+
+| Gate | Final evidence |
+|---|---|
+| Synthetic incidents | A healthy order returned 201 without an alert. A 503 dependency failure, timeout, invalid 200 and slow success each produced one incident. |
+| Evidence and persistence | Three loopback services emitted correlated observations. PostgreSQL stored incidents, transitions and validated reports. All four live reports were read back and checked against the original observations. |
+| Authentication and AI | Authenticated live responses used the dedicated credential through the desktop keyring. No model keys entered the browser. The OpenAI permission and billing dashboards were not inspected. |
+| Grounding and retrieval | The leading hypothesis identified the observable mechanism in all four final cases. All 12 fact references, 20 support references, one counterevidence reference and four runbook citations resolved. Each report offered two hypotheses and two diagnostic recommendations. |
+| Mitigation | Rejected planted references in 16/16 paired reports. Model-specific ID restrictions, conflict checks, time-order checks and bounded regeneration are covered in [evaluation results](ai-evaluation.md). |
+| Browser | Real Chromium triggered each live investigation. The timeout workflow verified keyboard selection, loading, citation navigation, acknowledgment, reload, resolution, narrow layout and recovery after a simulated list error. The [capture](console.png) shows the live report before acknowledgment. |
+| Cost | 31 actual attempts, 26,906 input and 12,238 output tokens, zero cached. Estimated USD 0.07525050 across all experiments and failures. No further live requests required. |
+| Release materials | [Demo](demo.md), [case study](case-study.md), [consulting brief](consulting.md), [career materials](interview.md) and [walkthrough](reverse-engineering.md) reflect synthetic data and AI-assisted implementation. |
+
+### Commands and verification scope
+
+- `.venv/bin/python -I evaluation/live.py --paid` exercised paired retrieval
+  and no-retrieval paths. Earlier incomplete experiments and faults are
+  included in the usage totals. Only synthetic observations and approved
+  excerpts were sent. No evaluator answer key was supplied.
+- `.venv/bin/python -I tests/integration/test_console.py --paid` verified
+  the live retrieval path after the timing mitigation. The full browser
+  check used a separate disposable cluster. A 503 on refresh was simulated.
+- `CI=true UV_LINK_MODE=copy npm_config_prefer_offline=true ./scripts/verify.sh`
+  ran on a new local clone of the credential checkpoint with the release
+  source and tests staged, fresh project dependencies and reusable registries.
+  The host already provided the system packages. Default tests make no paid calls.
+
+The first clean attempt passed 66 checks but the Node browser process failed
+without a captured cause. Separate replays hit a cold worker startup timeout
+and a PostgreSQL connection timeout under resource pressure. Increased the
+initial worker readiness allowance from 15 to 60 seconds and reduced health
+polling frequency. The 750 ms dependency deadline, database connection
+timeout and 100 s offline browser limit are unchanged. The paid harness
+allows 280 s for four sequential investigations. No assertion was skipped.
+
+**Final result — 67 passed, one existing Starlette warning, 207.13 s.**
+Python statement coverage was 998/1,098 (91%) including subprocesses.
+Dependency lock, synchronization, compatibility, Ruff lint and formatting
+(68 files), strict mypy (41 files), locked npm install, TypeScript build,
+PostgreSQL and pgvector, Chromium, offline evaluation, Git whitespace and
+normal shutdown passed. The suite covers explicit budget exhaustion, retries,
+refusal, malformed results, oversized responses, redirects and concurrent reservations.
+
+Release 1 meets the documented synthetic showcase gate. Acceptance is limited
+to that scope. Ranking was assessed on observable mechanisms. Alternatives
+can overlap and free text requires review. No production readiness, deployment,
+generalization or independent human mastery is claimed. See [debt](technical-debt.md).
+The next release requires a separate assignment.
+
 ## Acceptance criteria fixed before evaluation
 
 Apply [the roadmap](roadmap.md) gates. Healthy control produces zero alerts.
@@ -34,9 +89,9 @@ is retained.
 
 - S14 — 49 passed (82.56 s), 91% statements. Real local Chromium, Uvicorn, pgvector and synthetic services verified filtering, keyboard selection, loading, citations, persistence, transition and mobile layout. Injected HTTP 503 for recovery only. Corrected wrapped status codes and repeated both console checks (22.22 s).
 
-## Release 1 acceptance review • December 28, 2026
+## Historical candidate review • December 28, 2026
 
-**Candidate only. Live model verification remains open.** The approved
+**At this checkpoint live verification remained open.** The approved
 [roadmap](roadmap.md) calls for separate live and fallback evidence.
 No model was configured, the Ollama executable was absent and no listener
 answered at 127.0.0.1:11434. No weights were downloaded or credentials used
@@ -53,7 +108,7 @@ for inference. No hosting, paid service or subsequent release is included.
 | Reproducibility | Fresh local Git clone of `8b76eb0`, the application baseline, with `CI=true UV_LINK_MODE=copy ./scripts/verify.sh`. New virtual environment, npm install, build and temporary database. 49 passed, 1 warning in 116.12 s, 91% statements. Clean tree after shutdown. The host already had system prerequisites and reusable caches. |
 | Delivery | [Demo and runbook](demo.md), [case study](case-study.md), [consulting brief](consulting.md), [interview and career drafts](interview.md), [walkthrough](reverse-engineering.md) and [open debt](technical-debt.md). |
 
-### Remaining live gate
+### Original live gate (subsequently exercised with authorized OpenAI)
 
 With an approved locally installed model and sufficient host resources, exercise
 the real API and browser workflow. Check provider identity, serialized inputs,

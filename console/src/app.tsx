@@ -46,7 +46,13 @@ type Report = {
   id: string;
   elapsed_ms: number;
   created_at: string;
-  audit: { provider: string; model: string };
+  audit: {
+    provider: string;
+    model: string;
+    input_tokens?: number;
+    output_tokens?: number;
+    cost_nusd?: number;
+  };
   evidence: Record<string, Span>;
   sources: Record<string, { title: string; body: string; part: number }>;
   analysis: {
@@ -89,6 +95,8 @@ async function request<T>(url: string, body?: object): Promise<T> {
     body: body ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(55000),
   });
+  if (response.status === 429)
+    throw new Error("The local OpenAI request or spending limit has been reached.");
   if (!response.ok)
     throw new Error(
       response.status === 409
@@ -188,12 +196,20 @@ function Investigation({ report: r }: { report: Report }) {
         <span className="tag">
           {r.audit.provider === "offline"
             ? "Offline · deterministic"
-            : "Local LLM · " + r.audit.model}
+            : r.audit.provider === "openai"
+              ? "OpenAI · " + r.audit.model
+              : "Local LLM · " + r.audit.model}
         </span>
       </div>
       <p className="muted">
         {date(r.created_at)} · {r.elapsed_ms} ms · First correlated request
       </p>
+      {r.audit.provider === "openai" && r.audit.cost_nusd != null && (
+        <p className="muted">
+          {r.audit.input_tokens} input · {r.audit.output_tokens} output tokens ·
+          estimated ${(r.audit.cost_nusd / 1e9).toFixed(6)}
+        </p>
+      )}
       <p>{a.summary}</p>
       <strong>Observed records </strong>
       <Refs ids={a.facts} />
@@ -253,6 +269,7 @@ function Workspace({
 }) {
   const [item, set] = useState<Detail>();
   const [report, show] = useState<Report | null>(null);
+  const [mode, setMode] = useState("");
   const [error, fail] = useState("");
   const [busy, wait] = useState("");
   const [index, pick] = useState(0);
@@ -262,9 +279,11 @@ function Workspace({
     Promise.all([
       request<Detail>(path),
       request<Report | null>(path + "/investigations/latest"),
+      request<string>("/api/investigation-mode"),
     ])
-      .then(([i, r]) => {
+      .then(([i, r, m]) => {
         if (active) {
+          setMode(m);
           set(i);
           show(r);
         }
@@ -321,10 +340,14 @@ function Workspace({
           Order service <ArrowRight size={14} /> {pretty(item.peer)} ·{" "}
           {item.occurrences} occurrence{item.occurrences === 1 ? "" : "s"}
         </p>
+        {mode === "openai" && (
+          <p className="muted">Live OpenAI · Each run sends synthetic evidence and may incur charges.</p>
+        )}
+        {mode === "unavailable" && <p role="alert">Check the server provider settings.</p>}
         <div className="actions">
           <button
             className="primary"
-            disabled={!!busy}
+            disabled={!!busy || mode === "unavailable"}
             onClick={() => action()}
           >
             <FileSearch />

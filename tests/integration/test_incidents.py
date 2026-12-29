@@ -166,3 +166,48 @@ def test_model_request_isolation_and_rejected_report(monkeypatch: pytest.MonkeyP
         assert client.post(path, json={}).status_code == 502
         assert client.get(path + "/latest").json() == report
         assert calls == 2
+
+
+def test_live_projection_and_budget_failure(monkeypatch: pytest.MonkeyPatch) -> None:
+    from incident_intelligence import openai_provider
+    from incident_intelligence.core.config import Settings
+    from incident_intelligence.knowledge import index_books
+    from incident_intelligence.provider import Analysis, Audit, Context
+
+    assert os.environ.get("INCIDENT_TEST_DB") == "1"
+    index_books()
+    trace = sample(datetime(2023, 1, 1, tzinfo=UTC), uuid4())
+    failed, order = trace.spans
+    start = failed.model_copy(
+        update={
+            "event": "dependency_started",
+            "level": "info",
+            "duration_ms": None,
+            "error_kind": None,
+            "downstream_status_code": None,
+        }
+    )
+    other = start.model_copy(
+        update={
+            "peer": "payment",
+            "event": "dependency_completed",
+            "duration_ms": 5.0,
+            "status_code": 200,
+        }
+    )
+    key = ingest(Trace(spans=(other, start, failed, order)))
+    path = f"/api/incidents/{key}/investigations"
+    monkeypatch.setenv("INCIDENT_PROVIDER", "live")
+
+    async def exhausted(context: Context, settings: Settings) -> tuple[Analysis, Audit]:
+        assert set(context.observations) == {"E3", "E4"}
+        assert set(context.knowledge) == {"K1"}
+        raise openai_provider.BudgetExceeded("Test cap")
+
+    monkeypatch.setattr(openai_provider, "responses", exhausted)
+    with TestClient(create_app()) as client:
+        assert client.get("/api/investigation-mode").json() == "openai"
+        assert client.post(path, json={}).status_code == 429
+        assert client.get(path + "/latest").json() is None
+        monkeypatch.setenv("INCIDENT_PROVIDER", "unknown")
+        assert client.post(path, json={}).status_code == 502

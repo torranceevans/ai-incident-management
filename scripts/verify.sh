@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Local engineering checks. Run from any directory inside or outside the checkout.
 set -euo pipefail
-unset OPENAI_API_KEY INCIDENT_LOCAL_MODEL
+unset OPENAI_API_KEY INCIDENT_LOCAL_MODEL INCIDENT_PROVIDER
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 
 step() {
@@ -49,7 +49,7 @@ step "Locked environment" uv sync --locked
 step "Dependency compatibility" uv run --locked uv pip check
 step "Lint" uv run --locked ruff check .
 step "Formatting" uv run --locked ruff format --check .
-step "Strict types" uv run --locked mypy
+step "Strict types" uv run --locked mypy src tests evaluation/live.py
 step "Loopback access" uv run --locked python -c '
 import socket
 with socket.socket() as probe:

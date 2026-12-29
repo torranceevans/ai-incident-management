@@ -21,6 +21,20 @@ and durable authorization state, the business outcome remains unknown. The
 operator can follow the cited evidence and inspect a reconciliation runbook.
 The console cannot retry payment or perform remediation.
 
+## What the live review changed
+
+An early answer treated a fast response as late. A second attributed a
+deadline to the handler without evidence. We narrowed the live context to
+relevant completed events and added explicit relative ordering plus targeted
+validation. In the final browser run, order stopped waiting at 752.54 ms
+and returned 504 after 770.19 ms. Payment completed 200 in 1,503.70 ms.
+
+GPT-5.4 mini cited the three corresponding records and suggested checking
+the deadline and latency distribution. Its two explanations overlapped.
+A responder still needs separate evidence of delivery and reconciliation.
+The deterministic baseline was faster and ranked the same symptom first.
+No measured reduction in investigation time follows from this example.
+
 ## Design and measured evidence
 
 PostgreSQL transactions make replay and state changes testable. pgvector keeps

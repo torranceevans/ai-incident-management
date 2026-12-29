@@ -6,22 +6,25 @@ remains unknown and links competing explanations to evidence and runbooks.
 
 ![Synthetic payment timeout investigation showing service observations, alternatives and citations](docs/console.png)
 
-**Release 1 candidate · local, synthetic data only.** The verified workflow uses
-a deterministic investigator. The direct Ollama adapter has mock transport tests.
-Live model execution and release acceptance remain open. No remediation is executed.
+**Release 1 · verified synthetic showcase.** OpenAI is the primary
+live provider. The four synthetic faults were investigated through Chromium
+using GPT-5.4 mini and the Responses API. The default demo runs offline
+without credentials. The clean regression run passed 67 tests with 91% Python
+statement coverage. Ollama remains optional and mock-tested. No remediation
+is executed.
 
 ## Try the incident workflow
 
 Use a regular user on Linux with Git, Bash, util-linux, Python 3.13.5, uv,
 PostgreSQL 17 server/client with pgvector, Node.js 20, npm and Chromium headless
 shell. See the [demo and operational runbook](docs/demo.md) for prerequisites,
-recovery and shutdown. From a short checkout path with `INCIDENT_LOCAL_MODEL` unset:
+recovery and shutdown. From a short checkout path with both provider variables unset:
 
 ```bash
 ./scripts/verify.sh
 ./scripts/db.sh start
 uv run --locked python -m incident_intelligence.demo
-uv run --locked uvicorn incident_intelligence.main:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log
+INCIDENT_PROVIDER=offline uv run --locked uvicorn incident_intelligence.main:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
 Open [the console](http://127.0.0.1:8000/), select **Payment · Timeout** and
@@ -37,7 +40,9 @@ No authentication or TLS is provided. Keep all services on loopback.
 
 Optional [OpenAI credential setup](docs/demo.md#optional-openai-credential-setup)
 supports masked desktop keyring entry or backend-only `OPENAI_API_KEY`.
-Configuring a credential does not enable inference or paid requests.
+For authorized live use, start the API with `INCIDENT_PROVIDER=live`.
+Each investigation then sends a filtered synthetic trace and a curated
+runbook excerpt to OpenAI. [Review limits before enabling billing](docs/adr/0008-openai-responses.md).
 
 ## How the evidence travels
 
@@ -49,11 +54,12 @@ Configuring a credential does not enable inference or paid requests.
 | Investigate | Retrieve original runbooks using lexical vectors and pgvector. Validate structured explanations against allowed evidence and source IDs. |
 | Review | FastAPI serves a React and TypeScript console with timelines, linked evidence, uncertainty and diagnostic recommendations. |
 
-The [offline evaluation](docs/ai-evaluation.md) detected all four labeled faults
-and raised no alert on the one healthy control. All four retrieval queries found
-their target within two results. Retrieval added citations without improving
-the deterministic ranking. This small fixture set cannot establish live model
-accuracy or production impact.
+In the [evaluation](docs/ai-evaluation.md), the detector raised four alerts
+for four faults and none for the healthy order. All four final live reports
+identified the observable mechanism first and linked 12 fact references to
+real synthetic records. Offline templates matched that ranking. Earlier
+model outputs included a false timing claim and a missed latency signal.
+The evaluation documents how these surfaced and what remains uncertain.
 
 ## Project guide
 

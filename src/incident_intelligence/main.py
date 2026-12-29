@@ -19,6 +19,7 @@ from incident_intelligence.core.config import Settings
 from incident_intelligence.core.errors import internal_error
 from incident_intelligence.core.logging import configure_logging
 from incident_intelligence.incidents import router as incident_router
+from incident_intelligence.investigate import provider_mode
 from incident_intelligence.investigate import router as investigation_router
 
 
@@ -107,6 +108,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
         return result
 
+    app.get("/api/investigation-mode")(provider_mode)
     app.include_router(health_router)
     app.include_router(incident_router)
     app.include_router(investigation_router)

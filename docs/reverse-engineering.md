@@ -46,6 +46,21 @@ order result, verify a reset, and explain why this fault is a contract error rat
 a service outage. Work one action at a time, hints before solutions. No mastery status
 changes until independently demonstrated.
 
+## Trace an OpenAI request without spending
+
+Read the [live measurements](ai-evaluation.md) and the [provider tests](../tests/unit/test_openai_provider.py).
+Follow `provider_mode` → `prepare` → `request_body` → `reserve` → `_call` →
+`validate` and `validate_timing`. Find the exact fields that leave the host.
+Identify where the secret enters the HTTP header and where usage is recorded
+even if output validation fails. Compare the earliest complete paired run
+with the final browser cases. Explain why correct IDs can coexist with wrong
+timing and why a failed attempt must keep its spending reservation.
+
+Independent exercise pending. Using mock transport only, supply a repeated
+citation that conflicts with support. Predict the attempt count, local usage
+and last stored report. Explain how to distinguish a rejected model answer
+from a genuine authorization failure. Record demonstrated skills separately.
+
 ## Follow a Release 1 payment timeout
 
 Use the [demo](demo.md) and follow one correlation ID from the HTTP result to

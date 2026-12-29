@@ -15,12 +15,12 @@ flowchart LR
   K[Original runbooks] --> V[(pgvector)]
   V --> I[Build bounded context]
   P --> I
-  I --> M[Offline templates or opt-in local model]
+  I --> M[OpenAI Responses, offline templates or local Ollama]
   M --> G[Validate schema and citations]
   G --> P
   P <--> F[FastAPI]
   F <--> R[React console]
-  E[Evaluator labels] --> T[Offline evaluation only]
+  E[Evaluator labels] --> T[Separate evaluation harness]
   G --> T
 ```
 
@@ -75,7 +75,15 @@ Facts point to original observations. Hypotheses carry support, possible
 counterevidence, gaps and diagnostics. Runbook references provide context.
 Neither citation membership nor a model score proves a cause.
 [ADR 0007](adr/0007-investigation.md) records the input and execution limits.
-The verified path is deterministic. Live inference remains unverified.
+[ADR 0008](adr/0008-openai-responses.md) extends the provider boundary.
+Both live OpenAI and deterministic paths were exercised. Ollama uses a mock
+transport in the regression suite. GET `/api/investigation-mode` lets the
+console warn about live charges. The server resolves provider settings and
+the credential. A private SQLite ledger reserves each attempt independently
+of the disposable PostgreSQL database. OpenAI receives only selected completed
+events and at most one runbook excerpt. The API retains the full local trace.
+Validated reports include the model, usage, retries and cost estimate.
+Local budget exhaustion returns 429 and provider failures return 502.
 
 ## Repository map
 
@@ -110,7 +118,7 @@ Configuration is loaded once per app creation; the lifespan configures logging a
 
 The app factory now registers incident and investigation routers alongside health. It serves the built console when present. The original health contract remains independent of PostgreSQL and model availability.
 
-Security: no personal/production data, paid AI calls, external services, public deployment or arbitrary execution. Generated IDs are not auth tokens; hiding docs is not an access control. Review before adding endpoint inputs, externally accessible interfaces or real secrets.
+The original S01 health path has no external integrations. The opt-in live investigation path uses OpenAI with synthetic data. Generated IDs are not auth tokens; hiding docs is not an access control. Review before adding endpoint inputs, externally accessible interfaces or real secrets.
 
 ## S02 architecture — independently running synthetic services
 

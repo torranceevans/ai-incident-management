@@ -211,5 +211,5 @@ Enable reproducible local deployment, secrets and safe inputs, automated checks,
 ### 10. Current execution
 
 Resume from the [session checkpoint](progress.md). Import no evaluator or control
-data into model inputs. Continue through the authorized Release 1 milestones,
-keeping live provider verification separate. Preserve all remaining release gates.
+data into model inputs. Live provider evidence is recorded separately from offline results.
+Stop at Release 1. Preserve all remaining release gates.
