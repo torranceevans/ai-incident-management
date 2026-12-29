@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Local engineering checks. Run from any directory inside or outside the checkout.
 set -euo pipefail
+unset OPENAI_API_KEY INCIDENT_LOCAL_MODEL
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 
 step() {
@@ -40,6 +41,9 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 trap 'exit 129' HUP
 
+for private_file in .env .env.local .env.openai; do
+    step "Git excludes $private_file" git check-ignore -q -- "$private_file"
+done
 step "Dependency lock" uv lock --check
 step "Locked environment" uv sync --locked
 step "Dependency compatibility" uv run --locked uv pip check
@@ -56,7 +60,6 @@ step "Locked frontend install" npm --prefix console ci --no-audit --no-fund --ig
 step "TypeScript and production bundle" npm --prefix console run build
 export INCIDENT_DB_DIR="$work/db"
 export INCIDENT_TEST_DB=1
-unset INCIDENT_LOCAL_MODEL
 step "Isolated PostgreSQL and migrations" ./scripts/db.sh start
 
 # One full collection includes the S02 loopback tests and their subprocess coverage.

@@ -25,6 +25,34 @@ Its three service processes stop before the command returns. Only the API and
 private database stay running for browsing. Use a fresh database for independent
 counts. Reruns preserve prior incidents and may group repeats in the same minute.
 
+## Optional OpenAI credential setup
+
+The offline workflow needs no OpenAI key. Saving one leaves the deterministic
+and Ollama paths unchanged. This is credential preparation only. No OpenAI
+requests, permission checks or billing operations run.
+
+On this Debian desktop, the setup command uses `zenity` for masked
+entry and `libsecret-tools` with a running Secret Service keyring. From the
+checkout after locked setup, use these commands for rotation and a local check.
+
+```bash
+.venv/bin/python -I -m incident_intelligence.core.openai_key store
+.venv/bin/python -I -m incident_intelligence.core.openai_key check
+```
+
+Enter the key only in the desktop prompt. Saving replaces the project entry
+in the current user's keyring. The check verifies local availability and
+format only. The keyring can be accessed by other trusted processes running
+as the same desktop user. Remove the entry through the desktop keyring manager
+when retiring it. Revoke compromised credentials with the provider.
+
+For externally managed environments, inject `OPENAI_API_KEY` into the backend
+process only. An explicit environment value takes precedence over a local
+`.env` value, followed by the desktop keyring on explicit credential lookup.
+An invalid override fails the check. Prefer the keyring to plaintext storage.
+Never put keys in command arguments, shell history, chat, frontend settings,
+logs, Git or the tracked `.env.example` file.
+
 ## A five-minute investigation
 
 1. Open http://127.0.0.1:8000/ and compare the terminal results. The healthy

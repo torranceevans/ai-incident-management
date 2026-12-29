@@ -35,6 +35,10 @@ It checks process liveness only. Environment variables override optional
 `.env` settings from [.env.example](.env.example). Never commit credentials.
 No authentication or TLS is provided. Keep all services on loopback.
 
+Optional [OpenAI credential setup](docs/demo.md#optional-openai-credential-setup)
+supports masked desktop keyring entry or backend-only `OPENAI_API_KEY`.
+Configuring a credential does not enable inference or paid requests.
+
 ## How the evidence travels
 
 | Stage | Implementation |

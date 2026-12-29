@@ -9,7 +9,10 @@
   See [gate evidence](release-1.md), [evaluation](ai-evaluation.md),
   [runbook](demo.md) and [open risks](technical-debt.md). The tested
   investigator is deterministic. Provider HTTP tests use a mock.
-- Next dependency is approval and availability of a local model. Verify live
+- Optional OpenAI credential preparation supports the desktop keyring and
+  backend environment. See the [runbook](demo.md) for local checks.
+  No OpenAI requests are enabled. Mastery remains unchanged.
+- Next dependency is a separately authorized live provider. Verify live
   structured responses, citations, persistence and browser behavior, then
   record measured evaluation and review the [roadmap](roadmap.md) gate.
   No paid calls, external deployment or Release 2/3 work are authorized.
@@ -18,8 +21,8 @@
 
 ## Release 1 checkpoint
 
-Git history on main records the checkpoint messages below. Application code
-was last updated in `8b76eb0`. See [engineering validation](release-1.md)
+Git history on main records the checkpoint messages below. The integrated
+application baseline is `8b76eb0`. See [engineering validation](release-1.md)
 for the later isolation test, verifier safeguard and release materials.
 
 - Import approved release roadmap and correlate bounded S03 lab telemetry. Next — S04 PostgreSQL lifecycle.

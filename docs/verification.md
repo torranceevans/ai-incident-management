@@ -7,6 +7,27 @@ See [engineering results](release-1.md), [AI evaluation](ai-evaluation.md) and
 snapshots. Use the full entry point for current tests. A plain pytest invocation
 does not provision the isolated database or build the console.
 
+### OpenAI credential preparation
+
+The [local helper](demo.md#optional-openai-credential-setup) was exercised on
+Debian with a masked Zenity dialog and a separate local read-back check.
+An initial desktop prompt closed without saving. A disposable Secret Service
+entry also passed a synthetic write, read and removal test. Only local storage
+and format were checked. The provider, permissions, expiry and billing controls
+were never queried.
+
+The verifier unsets both provider variables before running tools and checks
+Git exclusions for local environment files. Synthetic credential tests cover
+environment precedence, optional startup, private settings serialization,
+HTTP and log output, helper failure, cancellation and keyring pipes. The
+lab launcher removes `OPENAI_API_KEY` from the worker environment.
+
+On 2026-12-28 an initial full run timed out starting the inventory outage
+fixture. With unchanged deadlines, `npm_config_prefer_offline=true ./scripts/verify.sh`
+passed all 55 tests in 75.95 seconds with the existing Starlette warning and
+90% statement coverage (835/925). Ruff, strict mypy, TypeScript, PostgreSQL,
+Chromium, offline evaluation, whitespace and shutdown checks passed.
+
 ## Repository entry point
 
 Run [`./scripts/verify.sh`](../scripts/verify.sh) in a Git checkout with Linux,

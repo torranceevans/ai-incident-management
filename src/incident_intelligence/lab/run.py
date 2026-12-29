@@ -82,6 +82,7 @@ def running_lab(
     evidence.mkdir(parents=True, exist_ok=False)
     reset(controls)
     environment = os.environ.copy()
+    environment.pop("OPENAI_API_KEY", None)
     environment.update(
         {
             "LAB_CONTROL_DIR": str(controls.resolve()),
