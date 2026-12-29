@@ -72,3 +72,33 @@ def test_persistence_and_lifecycle() -> None:
         assert client.get("/api/incidents").status_code == 200
     assert ingest(trace) == key
     assert ingest(sample(at, uuid4())) != key
+
+
+def test_stored_investigation(monkeypatch: pytest.MonkeyPatch) -> None:
+    from incident_intelligence.incidents import detail
+    from incident_intelligence.investigate import analyze
+    from incident_intelligence.knowledge import index_books
+
+    monkeypatch.delenv("INCIDENT_LOCAL_MODEL", raising=False)
+    assert os.environ.get("INCIDENT_TEST_DB") == "1"
+    at = datetime(2020, 1, 1, tzinfo=UTC)
+    key = ingest(sample(at, uuid4()))
+    assert key
+    path = f"/api/incidents/{key}/investigations"
+    with connect() as db:
+        db.execute("DELETE FROM runbook_chunk")
+    assert not analyze(detail(key)).sources
+    index_books()
+    with TestClient(create_app()) as client:
+        assert client.get(path + "/latest").json() is None
+        response = client.post(path)
+        assert response.status_code == 201
+        report = response.json()
+        assert report["audit"]["provider"] == "offline" and report["analysis"]["sources"]
+        assert report["sources"]["K1"]["source"] == "availability"
+        assert client.get(path + "/latest").json() == report
+        monkeypatch.setenv("INCIDENT_LOCAL_MODEL", "invalid/cloud")
+        assert client.post(path).status_code == 502
+        assert client.get(path + "/latest").json() == report
+    baseline = analyze(detail(key), rag=False)
+    assert not baseline.sources and not baseline.analysis.sources

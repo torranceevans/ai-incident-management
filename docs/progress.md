@@ -23,6 +23,8 @@
 
 - Index original S07 runbooks and validate pgvector retrieval. Next — S08 and S09 grounded reports.
 
+- Ground S08 and S09 investigations in PostgreSQL observations and cited runbooks. Next — S12 paired evaluation.
+
 ## Engineering delivery
 
 S01 is complete. Commits `ca443c3` and `2edff93` record the Python foundation

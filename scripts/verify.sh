@@ -51,6 +51,7 @@ with socket.socket() as probe:
 
 export INCIDENT_DB_DIR="$work/db"
 export INCIDENT_TEST_DB=1
+unset INCIDENT_LOCAL_MODEL
 step "Isolated PostgreSQL and migrations" ./scripts/db.sh start
 
 # One full collection includes the S02 loopback tests and their subprocess coverage.
