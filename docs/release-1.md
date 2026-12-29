@@ -23,3 +23,5 @@ is retained.
 - S03 — 40 passed, 1 warning (51.46 s), 88% statements. Real lab trace with five bounded timing keys. Reject wrong sources, incomplete lines, extra fields and symlinks. Derived spans and metrics only, no collector export. Fixed a strict typing issue in the negative fixtures.
 
 - S04–05 — 41 passed, 1 warning (41.45 s), 88% statements. PostgreSQL 17 with private socket verified transitions, rollback, replay and window boundaries. Four real HTTP faults classified with healthy controls. Latency instrumentation in detection CLI, measurements due in S12. See [ADR 0006](adr/0006-local-evidence.md).
+
+- S06 — 44 passed (40.54 s), 89% statements. Verified deterministic adapter, refused fabricated references, redaction, invalid responses, timeout and one retry with HTTPX mock transport. Live local Ollama execution outstanding. No provider credentials or paid calls.

@@ -19,6 +19,8 @@
 
 - Persist S04 incident history and correlate S05 alerts transactionally. Next — S06 direct provider boundary.
 
+- Add S06 schema validation and isolated offline and local model adapters. Next — S07 pgvector runbooks.
+
 ## Engineering delivery
 
 S01 is complete. Commits `ca443c3` and `2edff93` record the Python foundation
