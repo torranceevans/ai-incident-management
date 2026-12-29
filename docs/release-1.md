@@ -29,3 +29,5 @@ is retained.
 - S07 — 45 passed (40.03 s), 89% statements. Eight paragraph chunks, four held queries returned expected sources within two hits (4/4). Rejected altered records. Local 512-dimensional hashed lexical embeddings, exact cosine search. No hosted embeddings or semantic generalization claim.
 
 - S08–09 — 46 passed (40.73 s), 89% statements. Tested missing retrieval, offline citation mapping, latest report durability, invalid provider configuration and failure isolation. Context restricted to first occurrence, 3500 serialized bytes and two retrieved chunks. No live model result.
+
+- S12 baseline — 47 passed (51.64 s), 90% statements. See [measured paired results](ai-evaluation.md). Test case timestamps isolated from demo windows. Live LLM remains outside verified results.

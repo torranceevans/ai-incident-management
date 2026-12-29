@@ -57,7 +57,7 @@ step "Isolated PostgreSQL and migrations" ./scripts/db.sh start
 # One full collection includes the S02 loopback tests and their subprocess coverage.
 # The lab fixture normally owns shutdown. The EXIT trap covers interrupted runs.
 printf '\n==> Unit, API and distributed HTTP tests with statement coverage\n'
-COVERAGE_FILE="$work/.coverage" setsid uv run --locked pytest -v \
+COVERAGE_FILE="$work/.coverage" setsid uv run --locked pytest -v --capture=tee-sys \
     --basetemp="$work/pytest" --cov=incident_intelligence --cov-report=term-missing &
 test_group=$!
 wait "$test_group"

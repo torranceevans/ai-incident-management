@@ -46,7 +46,7 @@ def test_persistence_and_lifecycle() -> None:
     assert os.environ.get("INCIDENT_TEST_DB") == "1", (
         "Use scripts/verify.sh for isolated PostgreSQL"
     )
-    at = datetime.now(UTC).replace(second=0, microsecond=0)
+    at = datetime(2021, 1, 1, tzinfo=UTC)
     assert ingest(sample(at, uuid4(), False)) is None
     trace = sample(at, uuid4())
     key = ingest(trace)

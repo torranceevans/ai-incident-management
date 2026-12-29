@@ -25,6 +25,8 @@
 
 - Ground S08 and S09 investigations in PostgreSQL observations and cited runbooks. Next — S12 paired evaluation.
 
+- Measure S12 offline grounding and replay the integrated synthetic incident demo. Next — S14 React console.
+
 ## Engineering delivery
 
 S01 is complete. Commits `ca443c3` and `2edff93` record the Python foundation
