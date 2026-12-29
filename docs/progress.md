@@ -2,18 +2,25 @@
 
 ## Session checkpoint — 2026-12-28
 
-- Last accepted product milestone is S02, synchronized to GitHub main at
-  `2580936a3328c744a0e08bfbab73f26a7fa52184`. S01 and S02 evidence remains below.
-- Repository foundation established with [engineering instructions](../AGENTS.md),
-  a [verified local entry point](verification.md) and an [open debt register](technical-debt.md).
-  This milestone leaves the application and tests unchanged.
-- The [approved roadmap](roadmap.md) and autonomous assignment are in effect.
-  S01 and S02 are preserved. Release 2 and 3 implementation is out of scope.
-  Live LLM credentials, spend and external deployment are not authorized.
-- Resume from the latest entry below, reconcile with Git status and read
-  [release verification](release-1.md) before advancing.
+- **Release 1 acceptance is open.** S01 and S02 remain accepted at
+  `2580936a3328c744a0e08bfbab73f26a7fa52184`. Foundation `2715ca8`
+  established [engineering instructions](../AGENTS.md).
+- S03–S09, baseline S12, MVP S14 and S15 now have a local implementation.
+  See [gate evidence](release-1.md), [evaluation](ai-evaluation.md),
+  [runbook](demo.md) and [open risks](technical-debt.md). The tested
+  investigator is deterministic. Provider HTTP tests use a mock.
+- Next dependency is approval and availability of a local model. Verify live
+  structured responses, citations, persistence and browser behavior, then
+  record measured evaluation and review the [roadmap](roadmap.md) gate.
+  No paid calls, external deployment or Release 2/3 work are authorized.
+- Reconcile Git main with the latest checkpoint below. Earlier next steps
+  are historical. Resume at the open gate without restarting completed work.
 
 ## Release 1 checkpoint
+
+Git history on main records the checkpoint messages below. Application code
+was last updated in `8b76eb0`. See [engineering validation](release-1.md)
+for the later isolation test, verifier safeguard and release materials.
 
 - Import approved release roadmap and correlate bounded S03 lab telemetry. Next — S04 PostgreSQL lifecycle.
 
@@ -28,6 +35,8 @@
 - Measure S12 offline grounding and replay the integrated synthetic incident demo. Next — S14 React console.
 
 - Deliver S14 React incident workspace and exercise the full browser workflow. Next — S15 reproducibility and portfolio.
+
+- Verify S15 local release candidate and document the outstanding live model gate. Next — Approve and verify a local model before closing the Release 1 gate.
 
 ## Engineering delivery
 
@@ -50,7 +59,18 @@ acceptance on successful completion of the engineering checks. See the
 | S02.07 Documentation | Updated the operator guide, architecture, verification results and coverage limits. |
 | S02.08 Local acceptance | Verified CLI timeout, reset, shutdown and immediate restart. The S02 completion commit on main records delivery. |
 
-Release 1 work follows the imported scope above.
+## Release 1 technical mastery
+
+All new competencies remain pending independent demonstration. See the
+[walkthrough](reverse-engineering.md) for individual exercises.
+
+| Scope | Independent demonstration required |
+|---|---|
+| S03–05 | Correlate a trace, test a database invariant and explain a rule boundary |
+| S06–09 | Inspect a provider request, compare retrieval and defend a cited alternative |
+| S12 | Evaluate an unseen case and explain limits of the ranking metric |
+| S14 | Trace state through a failed request and restore a usable view |
+| S15 | Reproduce the setup and diagnose a failure without exposing secrets |
 
 ## S01 technical mastery
 

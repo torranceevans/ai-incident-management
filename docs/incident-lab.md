@@ -82,7 +82,7 @@ also produce evidence; exclude them from order workload analysis by operation.
 The correlation ID groups a logical order across services; each service has a distinct
 request ID. Order creates a new correlation ID even if the client supplied one; the two
 local downstreams preserve a valid UUID4 propagated by order. The logs do not record
-mode labels or raw payloads. Future S03 ingestion must use only the selected service
+mode labels or raw payloads. S03 ingestion reads only the selected service
 JSONL files; do not ingest the evaluator answer key, control files, operator guide,
 source code, stderr, test output or arbitrary repository files into AI context.
 
@@ -90,12 +90,11 @@ source code, stderr, test output or arbitrary repository files into AI context.
 
 ```bash
 uv run --locked pytest tests/lab -q -s
-uv run --locked pytest
-uv run --locked ruff check .
-uv run --locked ruff format --check .
-uv run --locked mypy
+./scripts/verify.sh
 ```
 
+The verifier provisions PostgreSQL and the browser workflow for the full suite.
+See the [runbook](demo.md) for importing a completed run.
 The HTTP scenario tests create three separate subprocesses on temporary loopback ports and
 isolated temporary control/evidence directories. They do not use an HTTP mock. Test
 processes are stopped on exit. A separate POSIX test verifies that a live listener

@@ -1,9 +1,93 @@
 # Architecture
 
-The implemented system consists of the S01 backend and the separate S02 lab.
-[Architecture decisions](adr/) document the constraints. Forward references and
-future integrations provide context pending the [master roadmap](roadmap.md).
-See [technical debt](technical-debt.md) for open operating limits.
+Release 1 uses a modular Python backend and a separate synthetic service lab.
+[Architecture decisions](adr/) explain the boundaries. See the [roadmap](roadmap.md)
+and [technical debt](technical-debt.md) for reserved work and current limits.
+
+## From an order to a report
+
+```mermaid
+flowchart LR
+  A[Three HTTP services] --> B[Completed JSONL run]
+  B --> C[Validate spans and correlate]
+  C --> D[Classify and deduplicate]
+  D --> P[(PostgreSQL)]
+  K[Original runbooks] --> V[(pgvector)]
+  V --> I[Build bounded context]
+  P --> I
+  I --> M[Offline templates or opt-in local model]
+  M --> G[Validate schema and citations]
+  G --> P
+  P <--> F[FastAPI]
+  F <--> R[React console]
+  E[Evaluator labels] --> T[Offline evaluation only]
+  G --> T
+```
+
+The CLI imports a completed run. It accepts three named regular files, groups
+validated observations by correlation UUID, normalizes times to UTC and derives
+up to five duration metrics per trace. A failed dependency takes precedence
+over a successful dependency taking at least 200 ms. The latter can raise a
+medium incident even if the order succeeded.
+
+[ADR 0006](adr/0006-local-evidence.md) describes the storage contract.
+A correlation lock serializes replay. One transaction inserts the observation,
+upserts an active incident when needed and records its initial state. A partial
+unique index groups active incidents by dependency, symptom and UTC minute.
+Healthy traces have no incident. Triggers reject updates and deletes on
+observations and transition history. This is local application integrity.
+A database administrator remains trusted.
+
+## Investigation and lifecycle
+
+```mermaid
+sequenceDiagram
+  participant UI as Console
+  participant API as FastAPI
+  participant DB as PostgreSQL
+  participant A as Investigator
+  UI->>API: Select incident
+  API->>DB: Read detail and history in one snapshot
+  DB-->>API: Timeline and observed traces
+  API-->>UI: Incident detail
+  UI->>API: POST investigation
+  API->>DB: Load evidence and up to two runbook chunks
+  API->>A: Project first trace and curated excerpts
+  A-->>API: Structured analysis and usage metadata
+  alt Schema and citations valid
+    API->>DB: Insert report with source snapshot
+    API-->>UI: 201 report
+  else Invalid output or provider failure
+    API-->>UI: 502 and retain last success
+  end
+  UI->>API: Acknowledge or resolve
+  API->>DB: Lock row and append valid transition
+  API-->>UI: Updated detail or 409
+```
+
+Under `/api/incidents`, GET lists the latest 100 incidents. GET on an ID
+returns its timeline and earliest 20 traces. POST to its `transition` endpoint
+allows open → investigating → resolved. A status change has no effect on the lab.
+POST to `investigations` creates a report. GET on `investigations/latest`
+returns the newest saved report or null. Only the server selects provider mode.
+
+Facts point to original observations. Hypotheses carry support, possible
+counterevidence, gaps and diagnostics. Runbook references provide context.
+Neither citation membership nor a model score proves a cause.
+[ADR 0007](adr/0007-investigation.md) records the input and execution limits.
+The verified path is deterministic. Live inference remains unverified.
+
+## Repository map
+
+| Path | Responsibility |
+|---|---|
+| [Backend](../src/incident_intelligence/) | App factory, typed API, lab, telemetry, detection, storage and investigation |
+| [SQL](../migrations/) | Incident history, runbook vectors and investigation reports |
+| [Runbooks](../knowledge/) | Allowlisted investigation sources |
+| [Evaluator](../evaluation/s02/) | Synthetic answer key outside investigation inputs |
+| [Console](../console/src/) | React workspace, HTTP client and visual presentation |
+| [Tests](../tests/) and [browser checks](../console/browser.mjs) | Unit, API, database, HTTP, retrieval, evaluation and browser assertions |
+| [Scripts](../scripts/) | Local verification and project database lifecycle |
 
 ## S01 architecture
 
@@ -24,7 +108,7 @@ flowchart TD
 
 Configuration is loaded once per app creation; the lifespan configures logging and emits lifecycle events. A request-scoped internally generated UUID is attached to the response and log events. Logging excludes bodies, raw paths, query values, raw incoming headers and exception messages. Uvicorn access logging is disabled by the documented launch command to avoid duplicating potentially sensitive request URLs. Logs are local stdout, not a durable audit trail. Streaming errors after response start are outside this middleware's catch boundary; no streaming routes exist.
 
-The backend is a modular monolith. Keep routing/serialization separate from future incident domain and persistence modules. S02's synthetic distributed lab is a separate group of services, not a reason to split the incident backend itself. Earlier plans refer to S03 telemetry and correlation, then S04 persisted incident models, PostgreSQL and lifecycle rules. Confirm sequencing during roadmap import. LLMs, retrieval, external services, database readiness, auth and remediation are deliberately not implemented here.
+The app factory now registers incident and investigation routers alongside health. It serves the built console when present. The original health contract remains independent of PostgreSQL and model availability.
 
 Security: no personal/production data, paid AI calls, external services, public deployment or arbitrary execution. Generated IDs are not auth tokens; hiding docs is not an access control. Review before adding endpoint inputs, externally accessible interfaces or real secrets.
 
@@ -44,21 +128,21 @@ flowchart TD
   O -.-> L[Run-specific service JSONL evidence]
   I -.-> L
   P -.-> L
-  L -.-> N[Future S03 telemetry ingestion]
-  K[Evaluator-only ground truth] -.-> E[Future isolated evaluation harness]
+  L -.-> N[S03 telemetry ingestion]
+  K[Evaluator-only ground truth] -.-> E[Isolated evaluation harness]
   B[Existing incident intelligence API :8000]
   N -.-> B
 ```
 
 Solid lines show HTTP requests and responses. Dotted lines show local controls,
-evidence and planned integrations. All three lab services run as independent
-Uvicorn processes. The existing backend is unchanged. The order
+evidence and ingestion. All three lab services run as independent
+Uvicorn processes. The order
 service performs sequential HTTP calls with a per-call 750 ms deadline, strict response
 validation, and no automatic retries. Inventory checks availability only; payment
-creates a synthetic UUID only. No data store or distributed transaction is implemented.
+creates a synthetic UUID only. The lab has no database or distributed transaction. The investigation backend stores evidence separately.
 
 Each request has a local request UUID; the order service creates the correlation UUID
 and propagates it to downstream HTTP requests. Each service emits JSON evidence with
 stable service identity and UTC timestamps. Runtime evidence does not include injected
-mode labels. The evaluator-only fixture is not an input to the future investigation
+mode labels. The evaluator-only fixture is not an input to the investigation
 pipeline. See ADRs 0004–0005 and the operator guide for trust and fault boundaries.

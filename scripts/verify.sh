@@ -27,7 +27,10 @@ cleanup() {
         wait "$test_group" 2>/dev/null || true
         if (( status == 0 )); then status=1; fi
     fi
-    if [[ -f "$work/db/.owned" ]]; then INCIDENT_DB_DIR="$work/db" ./scripts/db.sh stop || status=1; fi
+    if [[ -f "$work/db/.owned" ]] && ! INCIDENT_DB_DIR="$work/db" ./scripts/db.sh stop; then
+        printf 'Database shutdown failed. Preserving verification directory %s\n' "$work" >&2
+        exit 1
+    fi
     rm -rf -- "$work"
     if (( status == 0 )); then printf '\nAll verification checks passed.\n'; fi
     exit "$status"
@@ -58,7 +61,7 @@ step "Isolated PostgreSQL and migrations" ./scripts/db.sh start
 
 # One full collection includes the S02 loopback tests and their subprocess coverage.
 # The lab fixture normally owns shutdown. The EXIT trap covers interrupted runs.
-printf '\n==> Unit, API and distributed HTTP tests with statement coverage\n'
+printf '\n==> Unit, API, distributed HTTP, browser and offline evaluation tests with coverage\n'
 COVERAGE_FILE="$work/.coverage" setsid uv run --locked pytest -v --capture=tee-sys \
     --basetemp="$work/pytest" --cov=incident_intelligence --cov-report=term-missing &
 test_group=$!

@@ -1,66 +1,61 @@
 # AI Incident Management & Engineering Intelligence
 
-This project simulates distributed-system incidents for investigation. The S01 backend foundation and S02 synthetic incident lab have passed local engineering acceptance. Telemetry ingestion, incident detection and AI investigation remain future work.
+An order returns **504**. Payment later records **200**. Did the customer pay?
+This local investigation console connects the two service records, surfaces what
+remains unknown and links competing explanations to evidence and runbooks.
 
-The [roadmap](docs/roadmap.md) records confirmed scope and the pending master
-roadmap import. See [progress](docs/progress.md) for the latest checkpoint and
-[AGENTS.md](AGENTS.md) for autonomous engineering instructions.
+![Synthetic payment timeout investigation showing service observations, alternatives and citations](docs/console.png)
 
-## Requirements
-- Python 3.13.5 and uv (developed against uv 0.13.15)
-- Git, Bash and `setsid` (util-linux) on Linux for the verifier
-- Network access to Python package repositories for first setup
+**Release 1 candidate · local, synthetic data only.** The verified workflow uses
+a deterministic investigator. The direct Ollama adapter has mock transport tests.
+Live model execution and release acceptance remain open. No remediation is executed.
 
-## Local setup
+## Try the incident workflow
 
-From a Git checkout, verify the project and then start the local API.
+Use a regular user on Linux with Git, Bash, util-linux, Python 3.13.5, uv,
+PostgreSQL 17 server/client with pgvector, Node.js 20, npm and Chromium headless
+shell. See the [demo and operational runbook](docs/demo.md) for prerequisites,
+recovery and shutdown. From a short checkout path with `INCIDENT_LOCAL_MODEL` unset:
 
 ```bash
 ./scripts/verify.sh
+./scripts/db.sh start
+uv run --locked python -m incident_intelligence.demo
 uv run --locked uvicorn incident_intelligence.main:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
-uv manages the project .venv and may remove undeclared packages during synchronization. No activation is required with uv run.
+Open [the console](http://127.0.0.1:8000/), select **Payment · Timeout** and
+choose **Run investigation**. Follow a citation, acknowledge the incident, reload
+and resolve it. Stop the API with Ctrl+C and the database with `./scripts/db.sh stop`.
+The database retains synthetic records between runs.
 
-Open http://127.0.0.1:8000/docs or test:
-```bash
-curl -i http://127.0.0.1:8000/health
-```
-Expect HTTP 200, JSON status "ok", service/version and X-Request-ID. Health is liveness only, not readiness.
+[API docs](http://127.0.0.1:8000/docs) are available in development.
+`GET /health` returns status, service, version and an X-Request-ID header.
+It checks process liveness only. Environment variables override optional
+`.env` settings from [.env.example](.env.example). Never commit credentials.
+No authentication or TLS is provided. Keep all services on loopback.
 
-Optional configuration: copy .env.example to .env. Environment variables override file values. Invalid supported settings cause startup failure. Keep real credentials out of Git. No real credentials are needed in S01. Local use only; do not expose beyond localhost. Production mode hides docs but does not provide authentication, TLS, or deployment readiness.
+## How the evidence travels
 
-## Quality checks
+| Stage | Implementation |
+|---|---|
+| Generate | Three Uvicorn workers exchange real HTTP requests. [Manual lab controls](docs/incident-lab.md) reproduce outages, delays and malformed responses. |
+| Correlate | Validate completed JSONL traces, group by correlation ID and detect dependency failures or latency. |
+| Persist | PostgreSQL transactions deduplicate replays and retain observations, state transitions and investigation reports. |
+| Investigate | Retrieve original runbooks using lexical vectors and pgvector. Validate structured explanations against allowed evidence and source IDs. |
+| Review | FastAPI serves a React and TypeScript console with timelines, linked evidence, uncertainty and diagnostic recommendations. |
 
-[scripts/verify.sh](scripts/verify.sh) checks the lock, environment, code quality,
-tests, coverage and Git whitespace. The distributed tests require loopback sockets
-and use temporary ports. No running lab or GitHub login is required. See
-[verification](docs/verification.md) for the procedure, [S02 results](docs/s02-verification.md)
-for the separate operator check and [technical debt](docs/technical-debt.md) for open limits.
+The [offline evaluation](docs/ai-evaluation.md) detected all four labeled faults
+and raised no alert on the one healthy control. All four retrieval queries found
+their target within two results. Retrieval added citations without improving
+the deterministic ranking. This small fixture set cannot establish live model
+accuracy or production impact.
 
-## Synthetic distributed lab (S02)
+## Project guide
 
-From the repository root:
-```bash
-uv run --locked python -m incident_intelligence.lab.run
-```
-Three independent localhost services (order 8001, inventory 8002, payment 8003) communicate over real HTTP. The existing incident API on port 8000 is separate. Use a second terminal for the healthy request, reproducible faults and reset. See [operator guide](docs/incident-lab.md), [architecture](docs/architecture.md) and [verification](docs/s02-verification.md). No Docker is required for the verified process-based lab. The launcher records JSONL logs under .lab-evidence/; Ctrl+C stops it. Do not expose the lab remotely.
+- [Architecture and data flow](docs/architecture.md) · [Decisions](docs/adr/) · [Roadmap](docs/roadmap.md)
+- [Engineering validation](docs/release-1.md) · [Verification procedure](docs/verification.md) · [Technical debt](docs/technical-debt.md)
+- [Case study](docs/case-study.md) · [C2C solution brief](docs/consulting.md) · [Interview, resume and LinkedIn materials](docs/interview.md)
+- [Reverse engineering](docs/reverse-engineering.md) · [Delivery and mastery](docs/progress.md) · [Engineering instructions](AGENTS.md)
 
-## Git
-
-The existing repository is on main and has an origin remote. Review `git status --short` and `git diff` after applying changes. Verify locally before staging, committing and pushing. Never stage virtual environments, real .env files, control files, caches or runtime logs. No reinitialization is necessary.
-
-## Repository map
-
-- src/incident_intelligence/main.py: app factory, lifespan and HTTP request boundary
-- core/config.py: validated settings; core/logging.py: JSON events; core/errors.py: safe error responses
-- api/routes/health.py and schemas/health.py: typed liveness contract
-- tests/unit and tests/integration: configuration and API contracts
-- src/incident_intelligence/lab/: contracts, independent service factories, HTTP orchestration, JSON evidence, local controls and process launcher
-- tests/lab/: unit and real-network integration tests
-- evaluation/s02/: evaluator-only synthetic ground truth (never use as AI investigation input)
-- docs/incident-lab.md and docs/s02-verification.md: operator guide and observed verification
-- docs/architecture.md, docs/adr: boundaries and decisions
-- docs/verification.md, docs/progress.md, docs/reverse-engineering.md: evidence, tracking and learning
-
-AI-assisted implementation; owner must independently demonstrate the competencies before claiming mastery.
+AI-assisted development under owner direction. Independent mastery is tracked separately.

@@ -102,3 +102,67 @@ def test_stored_investigation(monkeypatch: pytest.MonkeyPatch) -> None:
         assert client.get(path + "/latest").json() == report
     baseline = analyze(detail(key), rag=False)
     assert not baseline.sources and not baseline.analysis.sources
+
+
+def test_model_request_isolation_and_rejected_report(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Inspect the real serialized request. Only the model transport is simulated."""
+    import json
+
+    import httpx
+
+    from incident_intelligence import investigate, provider
+    from incident_intelligence.knowledge import chunks, index_books
+
+    assert os.environ.get("INCIDENT_TEST_DB") == "1"
+    index_books()
+    trace = sample(datetime(2022, 1, 1, tzinfo=UTC), uuid4())
+    key = ingest(trace)
+    path = f"/api/incidents/{key}/investigations"
+    calls = 0
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        assert str(request.url) == "http://127.0.0.1:11434/api/chat"
+        body = json.loads(request.content)
+        system, user = body["messages"]
+        assert system == {"role": "system", "content": provider.SYSTEM}
+        assert user["role"] == "user" and "tools" not in body
+        data = provider.Context.model_validate_json(user["content"])
+        assert data.observations == {
+            "E1": (
+                "2022-01-01T00:00:00+00:00 order dependency_failed inventory http_error 503 10.0ms"
+            ),
+            "E2": "2022-01-01T00:00:00+00:00 order request_completed /orders 502 11.0ms",
+        }
+        assert "K1" in data.knowledge
+        assert set(data.knowledge.values()) <= {c.title + ". " + c.body for c in chunks()}
+        answer, _ = provider.offline(data, "http_error", "inventory", "E1", None, False)
+        if calls == 2:
+            answer.hypotheses[0].support = ["E99"]
+        return httpx.Response(
+            200,
+            json={
+                "message": {"content": answer.model_dump_json()},
+                "done": True,
+                "prompt_eval_count": 200,
+                "eval_count": 100,
+            },
+        )
+
+    async def mock_model(
+        context: provider.Context, model: str
+    ) -> tuple[provider.Analysis, provider.Audit]:
+        return await provider.local_model(context, model, httpx.MockTransport(respond))
+
+    monkeypatch.setattr(investigate, "local_model", mock_model)
+    monkeypatch.setenv("INCIDENT_LOCAL_MODEL", "mock")
+    with TestClient(create_app()) as client:
+        response = client.post(path, json={})
+        assert response.status_code == 201
+        report = response.json()
+        assert report["audit"]["model"] == "mock"
+        assert report["audit"]["input_tokens"] == 200
+        assert client.post(path, json={}).status_code == 502
+        assert client.get(path + "/latest").json() == report
+        assert calls == 2

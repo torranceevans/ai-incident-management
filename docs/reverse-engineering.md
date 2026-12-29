@@ -45,3 +45,26 @@ response with an unexpected schema. Write a unit/real-network test for the expec
 order result, verify a reset, and explain why this fault is a contract error rather than
 a service outage. Work one action at a time, hints before solutions. No mastery status
 changes until independently demonstrated.
+
+## Follow a Release 1 payment timeout
+
+Use the [demo](demo.md) and follow one correlation ID from the HTTP result to
+the stored report. Paths below refer to [the backend](../src/incident_intelligence/)
+unless otherwise indicated. Work through one exercise at a time.
+
+| Step | Trace the behavior | Independent exercise |
+|---|---|---|
+| S03 | In `demo.scenarios`, compare the caller response with the late payment span. Follow `telemetry.read_run` into `Trace.correlate` and `metrics`. | Explain why the five duration keys exclude UUIDs. Predict the outcome of a partial line. |
+| S04 | Compare [the migration](../migrations/001_incidents.sql) with `incidents.transition`. Locate the lock, status update and history insert. | Demonstrate an invalid transition and verify that history stays intact. |
+| S05 | Step through `detection.classify` and `ingest`. Identify the failure rule, unique correlation and partial index. | Predict incident counts for repeats at 59 seconds and one second later, then test the boundary. |
+| S06 | Inspect the two messages and schema in `provider.local_model`. Compare a mocked 503 retry to a timeout in [provider tests](../tests/unit/test_provider.py). | Add a synthetic invalid answer and explain what the validator can prove. |
+| S07 | Follow a paragraph through `knowledge.chunks`, `embed` and `retrieve`. Compare terms with the labeled queries. | Predict how a synonym changes the ranking. Measure Recall@2 separately from generation. |
+| S08 | Compare the dictionaries built by `investigate.prepare` with retrieval enabled and disabled. | Trace a K reference to its stored paragraph. Demonstrate the behavior with an empty index. |
+| S09 | Follow an E reference through `provider.validate` to a span. Compare handler time with the caller deadline. | Investigate a previously unseen trace and identify what would falsify the leading hypothesis. |
+| S12 | Read [the paired evaluation](../tests/integration/test_evaluation.py) after making a prediction without labels. | Add a held-out synthetic case. Explain where keyword rank could give false confidence. |
+| S14 | In [app.tsx](../console/src/app.tsx), trace `App`, `Workspace`, `Investigation` and `Refs` to a persisted report. | Reproduce the browser test's failed refresh and explain the recovery state. |
+| S15 | Trace [verification](../scripts/verify.sh) from dependency locks to the process group and database shutdown. | Diagnose a disposable setup failure and show that unrelated workers were unaffected. |
+
+For each exercise, record the predicted result, actual observation, explanation
+and level of assistance in the mastery tracker. A completed walkthrough alone
+does not establish independent competence.

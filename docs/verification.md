@@ -1,9 +1,17 @@
 # Engineering verification
 
+## Release 1 verification
+
+See [engineering results](release-1.md), [AI evaluation](ai-evaluation.md) and
+[setup and recovery](demo.md). The S01 and S02 records below describe earlier
+snapshots. Use the full entry point for current tests. A plain pytest invocation
+does not provision the isolated database or build the console.
+
 ## Repository entry point
 
 Run [`./scripts/verify.sh`](../scripts/verify.sh) in a Git checkout with Linux,
-Bash, `setsid`, Git and uv. It locates the project from the script path. The lock
+Bash, `setsid`, Git, uv, PostgreSQL 17 with pgvector, Node 20, npm and Chromium.
+It locates the project from the script path. The lock
 and the existing project configuration supply the Python tools. Synchronization
 may change the project virtual environment. An initial install needs package
 network access or a populated cache.
@@ -12,6 +20,8 @@ network access or a populated cache.
 |---|---|
 | Environment | `uv lock --check`, `uv sync --locked`, then `uv pip check` inside the locked environment |
 | Static checks | Locked Ruff lint, Ruff format check and strict mypy |
+| Frontend | Locked npm install with lifecycle scripts disabled, strict TypeScript, bundled local React assets |
+| Storage | Create a private PostgreSQL cluster, apply SQL migrations and enable pgvector |
 | Tests and coverage | Loopback bind check, then one full locked pytest collection with verbose scenario names, application statement coverage and missing lines |
 | Git | Whitespace validation for both staged and unstaged tracked changes. Stage intended new files explicitly before the final check. |
 
@@ -21,9 +31,17 @@ synthetic inventory and payment logic. They cover healthy orders, business
 rejection, faults, evidence and recovery. The separate [operator CLI exercise](incident-lab.md)
 remains a milestone check when launcher or control behavior changes.
 
+The browser test seeds the database with real HTTP scenarios and opens a
+loopback Uvicorn API in headless Chromium. It delays a request and injects one
+503 to verify recovery. The evaluation compares retrieval on and off using a
+deterministic investigator. The verifier unsets `INCIDENT_LOCAL_MODEL`.
+Mock HTTP responses exercise the optional provider path. No live model runs.
+
 The lab fixture owns normal service shutdown. The verifier uses a private process
 group and temporary directories for pytest and coverage data. On interruption it
-stops only its own group and removes its scratch directory. The script neither
+stops only its own group and database and removes its scratch directory. A failed
+database shutdown preserves the scratch path for recovery and fails the run.
+The script neither
 stages nor publishes changes. Audit the full candidate tree separately before
 publication, including untracked files and secrets.
 
@@ -44,11 +62,11 @@ remaining verifier scratch directory. No application behavior changed.
 
 ## Extending verification
 
-When approved work introduces a database, AI, frontend, security or end-to-end
-check, add the relevant tests to collection or a named stage in the script.
-Document prerequisites, scope, cleanup and failure conditions. Record real,
-simulated, mocked and unverified paths explicitly. No such future stage is
-counted as passing today. Avoid external calls or paid services without approval.
+Use `CI=true ./scripts/verify.sh` as the smoke check on a provisioned Linux
+runner. Initial registry access or package caches are required. This replaces
+the project dependency installations. Keep additional checks in the same
+collection or add named stages with explicit prerequisites, timeouts and
+cleanup. Document any mocks or skipped checks and keep inference opt-in.
 
 ## S01 engineering verification — 2026-12-22
 

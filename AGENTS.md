@@ -18,6 +18,12 @@ workflow. It does not authorize a new release, scope expansion or deployment.
    ADRs with context, alternatives, trade-offs and approval. Link superseded ADRs
    and retain the original record.
 
+For Release 1, review the [gate record](docs/release-1.md) and
+[offline evaluation](docs/ai-evaluation.md). The [runbook](docs/demo.md)
+covers the isolated PostgreSQL and browser checks. Keep live inference opt-in
+and distinguish measured provider output from offline and mock evidence.
+Passing the offline suite does not authorize subsequent releases.
+
 ## Implement autonomously
 
 - The AI leads implementation. Edit the checkout and execute commands directly.
