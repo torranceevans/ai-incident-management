@@ -49,6 +49,8 @@ with socket.socket() as probe:
     probe.bind(("127.0.0.1", 0))
 '
 
+step "Locked frontend install" npm --prefix console ci --no-audit --no-fund --ignore-scripts
+step "TypeScript and production bundle" npm --prefix console run build
 export INCIDENT_DB_DIR="$work/db"
 export INCIDENT_TEST_DB=1
 unset INCIDENT_LOCAL_MODEL

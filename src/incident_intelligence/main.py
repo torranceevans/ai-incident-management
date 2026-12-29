@@ -3,12 +3,16 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from importlib.metadata import version
+from pathlib import Path
 from time import perf_counter
 from uuid import uuid4
 
 import structlog
 from fastapi import FastAPI, Request, Response
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.middleware.base import RequestResponseEndpoint
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from incident_intelligence.api.routes.health import router as health_router
 from incident_intelligence.core.config import Settings
@@ -42,6 +46,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url="/openapi.json" if config.environment != "production" else None,
     )
     app.state.settings = config
+    app.add_middleware(
+        TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"]
+    )
+    dist = Path(__file__).resolve().parents[2] / "console" / "dist"
+    if (dist / "index.html").is_file():
+        app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
+
+        @app.get("/", include_in_schema=False)
+        async def console() -> FileResponse:
+            return FileResponse(
+                dist / "index.html",
+                headers={
+                    "Content-Security-Policy": "default-src 'self'; "
+                    "style-src 'self' 'unsafe-inline'; "
+                    "frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+                },
+            )
 
     @app.middleware("http")
     async def request_context(request: Request, call_next: RequestResponseEndpoint) -> Response:
@@ -50,8 +71,28 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         request.state.request_id = request_id
         start = perf_counter()
         logger = structlog.get_logger().bind(request_id=request_id)
+        result: Response
         try:
-            result = await call_next(request)
+            # Browser writes require same-origin JSON. No CORS or arbitrary input uploads.
+            if request.method == "POST":
+                length = request.headers.get("content-length", "")
+                if (
+                    not length.isdigit()
+                    or len(length) > 4
+                    or int(length) > 2048
+                    or "transfer-encoding" in request.headers
+                ):
+                    result = JSONResponse({"detail": "Invalid body length"}, status_code=413)
+                elif request.headers.get("content-type", "").split(";")[
+                    0
+                ] != "application/json" or request.headers.get(
+                    "origin", str(request.base_url).rstrip("/")
+                ) != str(request.base_url).rstrip("/"):
+                    result = JSONResponse({"detail": "Expected local JSON"}, status_code=403)
+                else:
+                    result = await call_next(request)
+            else:
+                result = await call_next(request)
         except Exception as exc:
             # Even exception messages may contain secrets; log only the type.
             logger.error("request_failed", error_type=type(exc).__name__)

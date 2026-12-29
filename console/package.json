@@ -1,0 +1,21 @@
+{
+  "name": "incident-console",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && esbuild src/app.tsx --bundle --minify --outdir=dist/assets && cp index.html dist/",
+    "test": "node browser.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^0.544.0",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.13",
+    "@types/react-dom": "^19.1.9",
+    "esbuild": "^0.25.10",
+    "playwright-core": "^1.55.1",
+    "typescript": "^5.9.2"
+  }
+}

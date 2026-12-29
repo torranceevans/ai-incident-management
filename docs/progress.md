@@ -27,6 +27,8 @@
 
 - Measure S12 offline grounding and replay the integrated synthetic incident demo. Next — S14 React console.
 
+- Deliver S14 React incident workspace and exercise the full browser workflow. Next — S15 reproducibility and portfolio.
+
 ## Engineering delivery
 
 S01 is complete. Commits `ca443c3` and `2edff93` record the Python foundation

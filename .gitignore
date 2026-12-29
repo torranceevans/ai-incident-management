@@ -19,3 +19,5 @@ build/
 .lab-evidence/
 
 .incident-db/
+
+console/node_modules/

@@ -42,7 +42,9 @@ def test_offline_gate() -> None:
             continue
         assert key is not None
         incident = detail(key)
-        assert incident.evidence[0].cid == trace.cid
+        assert trace in incident.evidence
+        # Evaluate this occurrence even when the browser demo shares its UTC window.
+        incident = incident.model_copy(update={"evidence": [trace]})
         assert incident.peer in case["affected_services"]
         book, term = EXPECT[label]
         for rag in [False, True]:

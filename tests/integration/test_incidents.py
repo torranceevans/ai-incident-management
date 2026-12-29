@@ -91,14 +91,14 @@ def test_stored_investigation(monkeypatch: pytest.MonkeyPatch) -> None:
     index_books()
     with TestClient(create_app()) as client:
         assert client.get(path + "/latest").json() is None
-        response = client.post(path)
+        response = client.post(path, json={})
         assert response.status_code == 201
         report = response.json()
         assert report["audit"]["provider"] == "offline" and report["analysis"]["sources"]
         assert report["sources"]["K1"]["source"] == "availability"
         assert client.get(path + "/latest").json() == report
         monkeypatch.setenv("INCIDENT_LOCAL_MODEL", "invalid/cloud")
-        assert client.post(path).status_code == 502
+        assert client.post(path, json={}).status_code == 502
         assert client.get(path + "/latest").json() == report
     baseline = analyze(detail(key), rag=False)
     assert not baseline.sources and not baseline.analysis.sources

@@ -31,3 +31,5 @@ is retained.
 - S08–09 — 46 passed (40.73 s), 89% statements. Tested missing retrieval, offline citation mapping, latest report durability, invalid provider configuration and failure isolation. Context restricted to first occurrence, 3500 serialized bytes and two retrieved chunks. No live model result.
 
 - S12 baseline — 47 passed (51.64 s), 90% statements. See [measured paired results](ai-evaluation.md). Test case timestamps isolated from demo windows. Live LLM remains outside verified results.
+
+- S14 — 49 passed (82.56 s), 91% statements. Real local Chromium, Uvicorn, pgvector and synthetic services verified filtering, keyboard selection, loading, citations, persistence, transition and mobile layout. Injected HTTP 503 for recovery only. Corrected wrapped status codes and repeated both console checks (22.22 s).
